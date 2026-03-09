@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>SupervArb Rugby</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg:#0c0e14; --surf:#13161f; --surf2:#191d29; --surf3:#1f2435;
+  --border:#252c3f; --border2:#2e3650;
+  --gold:#d4a017; --green:#22c55e; --red:#ef4444; --blue:#3b82f6;
+  --text:#c8d3e8; --muted:#5a6680; --text2:#8a99bb;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;padding-bottom:20px}
+
+.header{background:var(--surf);border-bottom:1px solid var(--border);padding:0 14px;height:56px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100}
+.logo{font-family:'Barlow Condensed',sans-serif;font-size:1.35rem;font-weight:800;color:var(--text);letter-spacing:2px;text-transform:uppercase;white-space:nowrap}
+.logo em{color:var(--gold);font-style:normal}
+.spacer{flex:1}
+
+.timer-block{display:flex;align-items:center;gap:6px}
+.timer-display{font-family:'Barlow Condensed',sans-serif;font-size:1.65rem;font-weight:700;letter-spacing:2px;color:var(--gold);background:var(--surf2);border:1px solid var(--border2);border-radius:8px;padding:4px 12px;cursor:pointer;transition:.15s;min-width:80px;text-align:center}
+.timer-display.run{color:var(--green);border-color:rgba(34,197,94,.3)}
+.timer-display.pause{animation:blink .9s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+.mt-badge{font-family:'Barlow Condensed',sans-serif;font-size:.85rem;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:1px;cursor:pointer;border:1.5px solid var(--border2);color:var(--muted);background:none;transition:.15s;white-space:nowrap}
+.mt-badge.mt1{border-color:rgba(212,160,23,.5);color:var(--gold)}
+.mt-badge.mt2{border-color:rgba(59,130,246,.5);color:var(--blue)}
+.hbtn{background:none;border:none;cursor:pointer;font-size:1.1rem;padding:6px;color:var(--muted);transition:.15s;border-radius:7px}
+.hbtn:active{background:var(--surf2);color:var(--text)}
+
+.tabs{display:flex;background:var(--surf);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:65px;padding:10px 4px;text-align:center;font-size:.65rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:.2s;white-space:nowrap;text-transform:uppercase;letter-spacing:.8px}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+.badge{display:inline-block;background:var(--red);color:#fff;border-radius:10px;padding:0 5px;font-size:.57rem;margin-left:3px;vertical-align:middle}
+
+.panel{display:none;padding:12px 12px 0;animation:fi .18s ease}
+.panel.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+.arb-row{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.arb-row::-webkit-scrollbar{display:none}
+.arb-chip{flex:0 0 auto;padding:6px 14px;border-radius:20px;border:1.5px solid var(--border2);background:none;color:var(--muted);font-size:.8rem;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap;font-family:'Barlow',sans-serif}
+.arb-chip.on{border-color:var(--gold);background:rgba(212,160,23,.1);color:var(--gold)}
+.arb-chip:active{transform:scale(.93)}
+
+.sec{font-family:'Barlow Condensed',sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin:0 0 8px;padding-left:8px;border-left:2px solid var(--border2)}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:12px}
+
+.cat-sel{width:100%;background:var(--surf2);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--text);font-size:.88rem;font-family:'Barlow',sans-serif;outline:none;appearance:none;-webkit-appearance:none;margin-bottom:10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%235a6680' d='M5 7L0 2h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+.cat-sel:focus{border-color:var(--gold)}
+.cat-sel option{background:#191d29}
+
+.vbtn{width:100%;padding:12px 16px;border-radius:9px;border:1.5px solid var(--border2);background:var(--surf2);color:var(--text2);font-size:.85rem;font-weight:600;font-family:'Barlow',sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.15s}
+.vbtn .mic-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:.2s}
+.vbtn.rec{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.06);color:var(--text)}
+.vbtn.rec .mic-dot{background:var(--red);animation:pulse-dot 1s infinite}
+@keyframes pulse-dot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.6}}
+.vbtn:active{transform:scale(.98)}
+.vtxt-area{margin-top:8px;padding:9px 11px;background:var(--surf2);border-radius:8px;font-size:.82rem;color:var(--text);min-height:46px;border:1px solid var(--border2);line-height:1.55;display:none}
+.vtxt-area.visible{display:block}
+.vtxt-area.empty{color:var(--muted);font-style:italic}
+
+/* Mic permission banner */
+.mic-banner{display:none;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);border-radius:9px;padding:10px 12px;margin-bottom:10px;font-size:.78rem;color:var(--blue);line-height:1.5}
+.mic-banner.show{display:block}
+
+textarea.ta{width:100%;background:var(--surf2);border:1px solid var(--border2);border-radius:8px;padding:9px 11px;color:var(--text);font-size:.82rem;font-family:'Barlow',sans-serif;resize:vertical;min-height:60px;outline:none;line-height:1.5;-webkit-user-select:text;user-select:text}
+textarea.ta:focus{border-color:rgba(212,160,23,.5)}
+
+.divider{height:1px;background:var(--border);margin:10px 0 12px}
+
+.judgment{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.jbtn{padding:13px 8px;border-radius:9px;border:1.5px solid var(--border2);background:var(--surf2);color:var(--muted);font-size:.82rem;font-weight:700;font-family:'Barlow',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:.15s}
+.jbtn:active{transform:scale(.96)}
+.jbtn.pos{border-color:rgba(34,197,94,.6);background:rgba(34,197,94,.1);color:var(--green)}
+.jbtn.neg{border-color:rgba(239,68,68,.6);background:rgba(239,68,68,.1);color:var(--red)}
+.jbtn .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.jbtn.pos .dot{background:var(--green)}
+.jbtn.neg .dot{background:var(--red)}
+
+.carton-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cbtn{padding:11px 4px;border-radius:9px;border:1.5px solid var(--border2);background:var(--surf2);color:var(--muted);font-size:.75rem;font-weight:700;font-family:'Barlow Condensed',sans-serif;cursor:pointer;text-align:center;transition:.15s;line-height:1.3;letter-spacing:.5px}
+.cbtn:active{transform:scale(.92)}
+.cbtn .cico{font-size:1.3rem;display:block;margin-bottom:2px}
+.cbtn.w{border-color:rgba(212,160,23,.5);background:rgba(212,160,23,.07);color:var(--gold)}
+.cbtn.cb{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.05);color:#fff}
+.cbtn.cj{border-color:rgba(255,220,0,.5);background:rgba(255,220,0,.07);color:#ffd700}
+.cbtn.cr{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.07);color:var(--red)}
+
+.sector-grid{display:flex;flex-direction:column;gap:5px}
+.sect-row{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--surf2);border-radius:7px;border:1px solid var(--border)}
+.sect-name{flex:1;font-size:.78rem;color:var(--text2)}
+.cpp-cpf-btns{display:flex;gap:8px;align-items:center}
+.cpp-tag{font-size:.65rem;font-weight:700;color:var(--muted);letter-spacing:.5px}
+.ctr-pair{display:flex;align-items:center;gap:4px}
+.ctr-b{width:26px;height:26px;border-radius:6px;border:1px solid var(--border2);background:var(--surf);color:var(--text);font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;transition:.12s;flex-shrink:0}
+.ctr-b:active{transform:scale(.88);background:var(--border)}
+.ctr-v{font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;color:var(--gold);min-width:18px;text-align:center}
+
+.nlist{display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+.ni{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;position:relative;overflow:hidden}
+.ni::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.ni.pos::before{background:var(--green)}
+.ni.neg::before{background:var(--red)}
+.ni.neu::before{background:var(--muted)}
+.ni-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:5px}
+.ni-arb{font-family:'Barlow Condensed',sans-serif;font-size:.82rem;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(212,160,23,.1);color:var(--gold);white-space:nowrap}
+.ni-cat{font-size:.72rem;font-weight:600;color:var(--text2);margin-bottom:3px}
+.ni-body{font-size:.8rem;line-height:1.55;color:var(--text)}
+.ni-tags{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.4px}
+.tag-pos{background:rgba(34,197,94,.12);color:var(--green)}
+.tag-neg{background:rgba(239,68,68,.12);color:var(--red)}
+.tag-mt{font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:20px;background:rgba(212,160,23,.1);color:var(--gold)}
+.ni-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem;padding:3px 5px;border-radius:5px;flex-shrink:0}
+
+.scard{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.scard h3{font-family:'Barlow Condensed',sans-serif;font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
+.stat-row:last-child{border:none}
+.stat-name{font-size:.82rem;color:var(--text)}
+.stat-sub{font-size:.68rem;color:var(--muted);margin-top:1px}
+.stat-val{font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;color:var(--gold)}
+
+.ebtn{width:100%;padding:14px;border-radius:var(--r);border:1px solid var(--border);background:var(--surf);color:var(--text);font-size:.88rem;font-weight:600;font-family:'Barlow',sans-serif;cursor:pointer;display:flex;align-items:center;gap:10px;transition:.2s;margin-bottom:9px}
+.ebtn:active{background:var(--surf2);transform:scale(.98)}
+.ebtn .eico{font-size:1.2rem}
+.exprev{margin-top:10px;background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:.72rem;color:var(--muted);white-space:pre-wrap;line-height:1.7;max-height:280px;overflow-y:auto;display:none}
+
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.on{opacity:1;pointer-events:all}
+.mo{background:var(--surf);border-top:2px solid var(--gold);border-radius:16px 16px 0 0;padding:16px;width:100%;transform:translateY(100%);transition:transform .3s ease;max-height:90vh;overflow-y:auto}
+.ov.on .mo{transform:translateY(0)}
+.mo h2{font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:700;color:var(--gold);letter-spacing:2px;margin-bottom:14px;text-transform:uppercase}
+.mo .fl{font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:10px 0 4px}
+.mo .fl:first-of-type{margin-top:0}
+.mo input,.mo select{width:100%;background:var(--surf2);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--text);font-size:.88rem;font-family:'Barlow',sans-serif;outline:none}
+.mo input:focus,.mo select:focus{border-color:rgba(212,160,23,.5)}
+.mo2b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.bcancel{padding:12px;border-radius:8px;border:1px solid var(--border2);background:none;color:var(--muted);font-size:.88rem;font-family:'Barlow',sans-serif;cursor:pointer}
+.bconfirm{padding:12px;border-radius:8px;border:none;background:var(--gold);color:#000;font-size:.88rem;font-weight:700;font-family:'Barlow',sans-serif;cursor:pointer}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--surf);border:1px solid var(--border2);color:var(--text);font-weight:600;font-family:'Barlow',sans-serif;padding:9px 20px;border-radius:25px;font-size:.82rem;z-index:300;transition:transform .3s ease;white-space:nowrap;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.ok{border-color:rgba(34,197,94,.4);color:var(--green)}
+.toast.err{border-color:rgba(239,68,68,.4);color:var(--red)}
+
+.empty-state{text-align:center;color:var(--muted);padding:32px 16px;font-size:.82rem}
+.empty-state .ei{font-size:2.5rem;margin-bottom:10px;opacity:.4}
+.divider{height:1px;background:var(--border);margin:10px 0 12px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="logo">Superv<em>·</em>Rugby</span>
+  <div class="spacer"></div>
+  <div class="timer-block">
+    <div class="timer-display" id="tim" onclick="toggleTimer()">00:00</div>
+    <button class="mt-badge mt1" id="mt-badge" onclick="switchMT()">MT1</button>
+  </div>
+  <button class="hbtn" onclick="openSettings()">⚙️</button>
+  <button class="hbtn" onclick="resetConfirm()">↺</button>
+</div>
+
+<div class="tabs">
+  <div class="tab on" onclick="showPanel('saisie')">Saisie</div>
+  <div class="tab" onclick="showPanel('notes')">Notes <span class="badge" id="badge">0</span></div>
+  <div class="tab" onclick="showPanel('stats')">Stats</div>
+  <div class="tab" onclick="showPanel('export')">Export</div>
+</div>
+
+<!-- ═══ SAISIE ═══ -->
+<div class="panel on" id="panel-saisie">
+
+  <div class="arb-row" id="arb-row"></div>
+
+  <div class="sec">Observation</div>
+  <div class="card">
+    <select class="cat-sel" id="obs-cat">
+      <option value="Plaquage - Ruck">Plaquage - Ruck</option>
+      <option value="Mêlée">Mêlée</option>
+      <option value="Alignement">Alignement</option>
+      <option value="Maul">Maul</option>
+      <option value="Espace">Espace</option>
+      <option value="Jeu déloyal">Jeu déloyal</option>
+      <option value="Avantage">Avantage</option>
+      <option value="Gestion de match">Gestion de match</option>
+      <option value="Communication">Communication</option>
+      <option value="Condition physique">Condition physique</option>
+      <option value="Placement - Déplacement">Placement - Déplacement</option>
+      <option value="Performance globale">Performance globale</option>
+    </select>
+
+    <div class="mic-banner" id="mic-banner">
+      🎙️ Pour activer le micro : votre navigateur va demander l'autorisation. Appuyez sur <strong>Autoriser</strong> quand la fenêtre apparaît.
+    </div>
+
+    <button class="vbtn" id="vbtn" onclick="toggleVoice()">
+      <span class="mic-dot"></span>
+      <span id="vtxt2">Dicter une observation</span>
+    </button>
+    <div class="vtxt-area empty" id="vtxt">Le texte dicté apparaîtra ici…</div>
+
+    <div class="divider"></div>
+
+    <textarea class="ta" id="obs-text" rows="2" placeholder="Ou saisir manuellement…"></textarea>
+
+    <div class="judgment">
+      <button class="jbtn pos" onclick="saveObs('pos')">
+        <span class="dot"></span> Positif
+      </button>
+      <button class="jbtn neg" onclick="saveObs('neg')">
+        <span class="dot"></span> Négatif
+      </button>
+    </div>
+  </div>
+
+  <div class="sec">Sanction disciplinaire</div>
+  <div class="card">
+    <div style="font-size:.72rem;color:var(--muted);margin-bottom:8px">Équipe concernée</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+      <button class="arb-chip on" id="eq-btn-0" onclick="selEq(0)"><span id="eq0-lbl">Locaux</span></button>
+      <button class="arb-chip" id="eq-btn-1" onclick="selEq(1)"><span id="eq1-lbl">Visiteurs</span></button>
+    </div>
+    <div class="carton-grid">
+      <button class="cbtn w"  onclick="saveCarton('WARNING')"><span class="cico">⚠️</span>WARNING</button>
+      <button class="cbtn cb" onclick="saveCarton('CB')"><span class="cico">⬜</span>BLANC</button>
+      <button class="cbtn cj" onclick="saveCarton('CJ')"><span class="cico">🟨</span>JAUNE</button>
+      <button class="cbtn cr" onclick="saveCarton('CR')"><span class="cico">🟥</span>ROUGE</button>
+    </div>
+    <textarea class="ta" id="carton-note" rows="1" placeholder="Contexte (optionnel)…" style="margin-top:8px"></textarea>
+  </div>
+
+  <div class="sec">CPP / CPF par secteur</div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:8px;font-size:.65rem;font-weight:700;color:var(--muted);text-align:center;letter-spacing:.5px">
+      <div style="text-align:left">Secteur</div><div>CPP</div><div>CPF</div>
+    </div>
+    <div class="sector-grid" id="sector-grid"></div>
+  </div>
+
+</div>
+
+<!-- ═══ NOTES ═══ -->
+<div class="panel" id="panel-notes">
+  <div class="nlist" id="nlist">
+    <div class="empty-state"><div class="ei">🏉</div>Aucune observation pour l'instant</div>
+  </div>
+</div>
+
+<!-- ═══ STATS ═══ -->
+<div class="panel" id="panel-stats">
+  <div id="stats-cnt"></div>
+</div>
+
+<!-- ═══ EXPORT ═══ -->
+<div class="panel" id="panel-export">
+  <button class="ebtn" onclick="previewRpt()"><span class="eico">📄</span>Aperçu rapport texte</button>
+  <button class="ebtn" onclick="dlXLSX()"><span class="eico">📊</span>Exporter XLSX — rapport d'accompagnement</button>
+  <button class="ebtn" onclick="dlJSON()"><span class="eico">💾</span>Sauvegarder données JSON</button>
+  <button class="ebtn" onclick="shareRpt()"><span class="eico">📱</span>Partager le rapport</button>
+  <div class="exprev" id="exprev"></div>
+</div>
+
+<!-- MODAL -->
+<div class="ov" id="mo-set">
+  <div class="mo">
+    <h2>Paramètres du match</h2>
+    <div class="fl">Compétition / Journée</div><input id="s-comp" placeholder="ex: Régionale 1 — Journée 6">
+    <div class="fl">Équipe 1 (Locaux)</div><input id="s-eq1" placeholder="ex: Rugby Union Dunkerque Littoral">
+    <div class="fl">Équipe 2 (Visiteurs)</div><input id="s-eq2" placeholder="ex: C Léo Lagrange Armentières">
+    <div class="fl">Score final</div><input id="s-score" placeholder="ex: 32 - 18">
+    <div class="fl">Difficulté</div>
+    <select id="s-diff"><option>Normal</option><option>Engagé</option><option>Difficile</option><option>Très difficile</option></select>
+    <div class="fl">Performance globale</div>
+    <select id="s-perf"><option>Très bien</option><option>Bien</option><option>Moyen</option><option>Insuffisant</option></select>
+    <div class="fl" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">Arbitre(s) supervisé(s)</div>
+    <input id="s-ac"  placeholder="Arbitre Central" style="margin-bottom:6px">
+    <input id="s-aa1" placeholder="AA1 — laisser vide si absent" style="margin-bottom:6px">
+    <input id="s-aa2" placeholder="AA2 — laisser vide si absent">
+    <div class="fl">Superviseur (vous)</div>
+    <input id="s-sup" placeholder="ex: F. Fauchoit">
+    <div class="mo2b">
+      <button class="bcancel" onclick="closeModal()">Annuler</button>
+      <button class="bconfirm" onclick="saveSettings()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const CATS = ['Plaquage - Ruck','Mêlée','Alignement','Maul','Espace','Jeu déloyal','Avantage','Gestion de match','Communication','Condition physique','Placement - Déplacement','Performance globale'];
+const CPP_CATS = ['Plaquage - Ruck','Mêlée','Alignement','Maul','Espace','Jeu déloyal'];
+
+let S = {
+  meta: { comp:'', eq1:'', eq2:'', score:'', diff:'Engagé', perf:'Très bien', ac:'', aa1:'', aa2:'', sup:'' },
+  selArb:0, selEq:0, notes:[], cpp_cpf:{},
+  timerSec:0, timerRun:false, timerIv:null, mt:1
+};
+try { const sv=localStorage.getItem('sarb4'); if(sv){const p=JSON.parse(sv);S={...S,...p,timerRun:false,timerIv:null};} } catch(e){}
+
+// ── TIMER ──
+function toggleTimer(){
+  if(S.timerRun){clearInterval(S.timerIv);S.timerRun=false;document.getElementById('tim').className='timer-display pause';}
+  else{S.timerIv=setInterval(()=>{S.timerSec++;renderTimer();save();},1000);S.timerRun=true;document.getElementById('tim').className='timer-display run';}
+}
+function renderTimer(){const m=String(Math.floor(S.timerSec/60)).padStart(2,'0'),s=String(S.timerSec%60).padStart(2,'0');document.getElementById('tim').textContent=m+':'+s;}
+function getTimestamp(){return `MT${S.mt} ${String(Math.floor(S.timerSec/60)).padStart(2,'0')}:${String(S.timerSec%60).padStart(2,'0')}`;}
+function switchMT(){
+  if(S.timerRun){clearInterval(S.timerIv);S.timerRun=false;document.getElementById('tim').className='timer-display pause';}
+  S.mt=S.mt===1?2:1;S.timerSec=0;renderTimer();
+  const btn=document.getElementById('mt-badge');btn.textContent='MT'+S.mt;btn.className='mt-badge mt'+S.mt;
+  save();showToast('Mi-temps '+S.mt+' — chrono remis à zéro','ok');
+}
+
+// ── ARBITRES ──
+function getArbitres(){const a=[];if(S.meta.ac)a.push({id:0,label:S.meta.ac});if(S.meta.aa1)a.push({id:1,label:S.meta.aa1});if(S.meta.aa2)a.push({id:2,label:S.meta.aa2});if(!a.length)a.push({id:0,label:'Arbitre Central'});return a;}
+function renderArbitre(){document.getElementById('arb-row').innerHTML=getArbitres().map(a=>`<button class="arb-chip ${S.selArb===a.id?'on':''}" onclick="selArb(${a.id})">${a.label}</button>`).join('');}
+function selArb(i){S.selArb=i;renderArbitre();save();}
+function getArbName(i){return getArbitres().find(a=>a.id===i)?.label||'Arbitre';}
+function selEq(i){S.selEq=i;document.getElementById('eq-btn-0').className='arb-chip'+(i===0?' on':'');document.getElementById('eq-btn-1').className='arb-chip'+(i===1?' on':'');save();}
+
+// ── VOICE ──
+let rec=null,isRec=false,curTxt='',micAllowed=false;
+
+async function requestMicPermission(){
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    stream.getTracks().forEach(t=>t.stop());
+    micAllowed=true;
+    document.getElementById('mic-banner').classList.remove('show');
+    return true;
+  }catch(e){
+    showToast('Micro refusé — vérifiez les permissions du navigateur','err');
+    return false;
+  }
+}
+
+function initSpeech(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return null;
+  const r=new SR();r.lang='fr-FR';r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{
+    let f='',it='';
+    for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)f+=e.results[i][0].transcript;else it+=e.results[i][0].transcript;}
+    curTxt+=f;
+    const el=document.getElementById('vtxt');
+    el.textContent=curTxt+(it?' '+it+'…':'');
+    el.classList.remove('empty');el.classList.add('visible');
+    document.getElementById('obs-text').value=curTxt;
+  };
+  r.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='permission-denied'){
+      document.getElementById('mic-banner').classList.add('show');
+      showToast('Autorisez le micro dans votre navigateur','err');
+    }else if(e.error!=='aborted'){
+      showToast('Micro: '+e.error,'err');
+    }
+    stopVoice();
+  };
+  r.onend=()=>{if(isRec){try{r.start();}catch(e){}}};
+  return r;
+}
+
+async function toggleVoice(){
+  if(isRec){stopVoice();return;}
+  // Show hint on first use
+  if(!micAllowed){document.getElementById('mic-banner').classList.add('show');}
+  startVoice();
+}
+
+function startVoice(){
+  rec=initSpeech();
+  if(!rec){showToast('Reconnaissance vocale non disponible sur ce navigateur','err');return;}
+  curTxt='';
+  const el=document.getElementById('vtxt');
+  el.textContent='🎙️ Écoute en cours…';el.classList.remove('empty');el.classList.add('visible');
+  try{rec.start();}catch(e){showToast('Erreur démarrage micro','err');return;}
+  isRec=true;
+  document.getElementById('vbtn').classList.add('rec');
+  document.getElementById('vtxt2').textContent="Appuyer pour arrêter";
+}
+
+function stopVoice(){
+  if(rec){try{rec.onend=null;rec.stop();}catch(e){}}
+  rec=null;isRec=false;
+  document.getElementById('vbtn').classList.remove('rec');
+  document.getElementById('vtxt2').textContent='Dicter une observation';
+}
+
+// ── SAVE OBS ──
+function saveObs(judgment){
+  stopVoice();
+  const text=(document.getElementById('obs-text').value.trim())||curTxt.trim();
+  if(!text){showToast('Ajoutez une observation','err');return;}
+  const cat=document.getElementById('obs-cat').value;
+  S.notes.unshift({id:Date.now(),type:'obs',judgment,arb:S.selArb,cat,text,timestamp:getTimestamp(),mt:S.mt});
+  save();renderNotes();updateBadge();
+  document.getElementById('obs-text').value='';
+  document.getElementById('vtxt').textContent='Le texte dicté apparaîtra ici…';
+  document.getElementById('vtxt').classList.add('empty');document.getElementById('vtxt').classList.remove('visible');
+  curTxt='';
+  showToast((judgment==='pos'?'✅ ':'⚠️ ')+cat+' — '+getTimestamp(),judgment==='pos'?'ok':'err');
+}
+
+// ── CARTONS ──
+function saveCarton(type){
+  const eq=S.selEq===0?(S.meta.eq1||'Locaux'):(S.meta.eq2||'Visiteurs');
+  const ctx=document.getElementById('carton-note').value.trim();
+  S.notes.unshift({id:Date.now(),type:'carton',carton:type,arb:S.selArb,eq,eqIdx:S.selEq,text:ctx,timestamp:getTimestamp(),mt:S.mt});
+  save();renderNotes();updateBadge();
+  document.getElementById('carton-note').value='';
+  const icons={WARNING:'⚠️',CB:'⬜',CJ:'🟨',CR:'🟥'};
+  showToast(icons[type]+' '+type+' — '+eq+' — '+getTimestamp(),type==='CR'?'err':'ok');
+}
+
+// ── CPP/CPF ──
+function adjCppCpf(cat,field,delta){
+  if(!S.cpp_cpf[cat])S.cpp_cpf[cat]={cpp:0,cpf:0};
+  S.cpp_cpf[cat][field]=Math.max(0,(S.cpp_cpf[cat][field]||0)+delta);
+  renderSectors();save();
+}
+function renderSectors(){
+  document.getElementById('sector-grid').innerHTML=CPP_CATS.map(cat=>{
+    const d=S.cpp_cpf[cat]||{cpp:0,cpf:0};
+    const cid=cat.replace(/[\s-]/g,'_');
+    return `<div class="sect-row">
+      <span class="sect-name">${cat}</span>
+      <div class="cpp-cpf-btns">
+        <span class="cpp-tag">CPP</span>
+        <div class="ctr-pair"><button class="ctr-b" onclick="adjCppCpf('${cat}','cpp',-1)">−</button><span class="ctr-v">${d.cpp||0}</span><button class="ctr-b" onclick="adjCppCpf('${cat}','cpp',1)">+</button></div>
+        <span class="cpp-tag" style="margin-left:6px">CPF</span>
+        <div class="ctr-pair"><button class="ctr-b" onclick="adjCppCpf('${cat}','cpf',-1)">−</button><span class="ctr-v">${d.cpf||0}</span><button class="ctr-b" onclick="adjCppCpf('${cat}','cpf',1)">+</button></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── NOTES ──
+function renderNotes(){
+  const list=document.getElementById('nlist');
+  if(!S.notes.length){list.innerHTML='<div class="empty-state"><div class="ei">🏉</div>Aucune observation pour l\'instant</div>';return;}
+  list.innerHTML=S.notes.map(n=>{
+    let body='',tags=`<span class="tag-mt">${n.timestamp}</span>`,lc='neu';
+    if(n.type==='obs'){
+      lc=n.judgment==='pos'?'pos':'neg';
+      body=`<div class="ni-cat">${n.cat}</div><div class="ni-body">${n.text}</div>`;
+      tags+=`<span class="tag ${n.judgment==='pos'?'tag-pos':'tag-neg'}">${n.judgment==='pos'?'✅ Positif':'⚠️ Négatif'}</span>`;
+    }else if(n.type==='carton'){
+      lc=n.carton==='CR'?'neg':'neu';
+      const icons={WARNING:'⚠️',CB:'⬜',CJ:'🟨',CR:'🟥'};
+      body=`<div class="ni-body">${icons[n.carton]} <strong>${n.carton}</strong> — ${n.eq}${n.text?' · '+n.text:''}</div>`;
+    }
+    return `<div class="ni ${lc}">
+      <div class="ni-head"><div style="display:flex;align-items:center;gap:7px"><span class="ni-arb">${getArbName(n.arb)}</span></div><button class="ni-del" onclick="delNote(${n.id})">✕</button></div>
+      ${body}<div class="ni-tags">${tags}</div>
+    </div>`;
+  }).join('');
+}
+function delNote(id){S.notes=S.notes.filter(n=>n.id!==id);save();renderNotes();updateBadge();}
+function updateBadge(){document.getElementById('badge').textContent=S.notes.length;}
+
+// ── STATS ──
+function renderStats(){
+  const c=document.getElementById('stats-cnt');
+  const obs=S.notes.filter(n=>n.type==='obs'),cartons=S.notes.filter(n=>n.type==='carton');
+  if(!obs.length&&!cartons.length){c.innerHTML='<div class="empty-state"><div class="ei">📊</div>Les stats apparaîtront ici</div>';return;}
+  let html='';
+  getArbitres().forEach(arb=>{
+    const an=obs.filter(n=>n.arb===arb.id);if(!an.length)return;
+    const pos=an.filter(n=>n.judgment==='pos').length,neg=an.filter(n=>n.judgment==='neg').length;
+    html+=`<div class="scard"><h3>${arb.label}</h3>
+      <div class="stat-row"><span class="stat-name">Total observations</span><span class="stat-val">${an.length}</span></div>
+      <div class="stat-row"><span class="stat-name">✅ Positives</span><span class="stat-val" style="color:var(--green)">${pos}</span></div>
+      <div class="stat-row"><span class="stat-name">⚠️ À améliorer</span><span class="stat-val" style="color:var(--red)">${neg}</span></div>`;
+    const byCat={};an.forEach(n=>{if(!byCat[n.cat])byCat[n.cat]=[];byCat[n.cat].push(n);});
+    Object.entries(byCat).sort((a,b)=>b[1].length-a[1].length).forEach(([cat,ns])=>{
+      const p=ns.filter(n=>n.judgment==='pos').length,ng=ns.filter(n=>n.judgment==='neg').length;
+      html+=`<div class="stat-row"><div><div class="stat-name">${cat}</div><div class="stat-sub">✅ ${p} · ⚠️ ${ng}</div></div><span class="stat-val">${ns.length}</span></div>`;
+    });
+    html+='</div>';
+  });
+  if(cartons.length){
+    html+=`<div class="scard"><h3>Sanctions</h3>`;
+    ['WARNING','CB','CJ','CR'].forEach(t=>{const cs=cartons.filter(n=>n.carton===t);if(!cs.length)return;const icons={WARNING:'⚠️',CB:'⬜',CJ:'🟨',CR:'🟥'};html+=`<div class="stat-row"><span class="stat-name">${icons[t]} ${t}</span><span class="stat-val">${cs.length}</span></div>`;});
+    html+='</div>';
+  }
+  const cpf=Object.entries(S.cpp_cpf).filter(([,d])=>(d.cpp||0)+(d.cpf||0)>0);
+  if(cpf.length){
+    html+=`<div class="scard"><h3>CPP / CPF</h3>`;
+    cpf.forEach(([cat,d])=>html+=`<div class="stat-row"><span class="stat-name">${cat}</span><div class="stat-sub">CPP: ${d.cpp||0} · CPF: ${d.cpf||0}</div></div>`);
+    html+='</div>';
+  }
+  c.innerHTML=html;
+}
+
+// ── SETTINGS ──
+function openSettings(){
+  const m=S.meta;
+  ['comp','eq1','eq2','score','ac','aa1','aa2','sup'].forEach(k=>document.getElementById('s-'+k).value=m[k]||'');
+  document.getElementById('s-diff').value=m.diff||'Engagé';
+  document.getElementById('s-perf').value=m.perf||'Très bien';
+  document.getElementById('mo-set').classList.add('on');
+}
+function saveSettings(){
+  S.meta={comp:document.getElementById('s-comp').value,eq1:document.getElementById('s-eq1').value,eq2:document.getElementById('s-eq2').value,score:document.getElementById('s-score').value,diff:document.getElementById('s-diff').value,perf:document.getElementById('s-perf').value,ac:document.getElementById('s-ac').value,aa1:document.getElementById('s-aa1').value,aa2:document.getElementById('s-aa2').value,sup:document.getElementById('s-sup').value};
+  closeModal();renderArbitre();
+  document.getElementById('eq0-lbl').textContent=(S.meta.eq1||'Locaux').substring(0,20);
+  document.getElementById('eq1-lbl').textContent=(S.meta.eq2||'Visiteurs').substring(0,20);
+  save();showToast('✅ Paramètres sauvegardés','ok');
+}
+function closeModal(){document.getElementById('mo-set').classList.remove('on');}
+
+// ── PANELS ──
+function showPanel(n){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('panel-'+n).classList.add('on');
+  document.querySelectorAll('.tab')[['saisie','notes','stats','export'].indexOf(n)].classList.add('on');
+  if(n==='stats')renderStats();
+  if(n==='export')document.getElementById('exprev').style.display='none';
+}
+
+// ── EXPORT ──
+function generateRpt(){
+  const m=S.meta;let txt=`RAPPORT D'ACCOMPAGNEMENT\n${'═'.repeat(50)}\n`;
+  txt+=`Compétition : ${m.comp}\n${m.eq1} vs ${m.eq2}\nScore : ${m.score}\n`;
+  txt+=`Arbitre : ${m.ac}\nÉvaluateur : ${m.sup}\nPerformance globale : ${m.perf}  |  Difficulté : ${m.diff}\n\n`;
+  getArbitres().forEach(arb=>{
+    const an=S.notes.filter(n=>n.arb===arb.id);if(!an.length)return;
+    txt+=`${'─'.repeat(50)}\n${arb.label.toUpperCase()}\n${'─'.repeat(50)}\n`;
+    const byCat={};an.filter(n=>n.type==='obs').forEach(n=>{if(!byCat[n.cat])byCat[n.cat]=[];byCat[n.cat].push(n);});
+    Object.entries(byCat).forEach(([cat,ns])=>{txt+=`\n${cat}\n`;ns.forEach(n=>txt+=`  [${n.timestamp}] ${n.judgment==='pos'?'✅':'⚠️'} ${n.text}\n`);});
+    const cartons=an.filter(n=>n.type==='carton');
+    if(cartons.length){txt+=`\nSanctions :\n`;cartons.forEach(n=>{const icons={WARNING:'⚠️',CB:'⬜',CJ:'🟨',CR:'🟥'};txt+=`  [${n.timestamp}] ${icons[n.carton]} ${n.carton} — ${n.eq}${n.text?' : '+n.text:''}\n`;});}
+    txt+='\n';
+  });
+  const cpf=Object.entries(S.cpp_cpf).filter(([,d])=>(d.cpp||0)+(d.cpf||0)>0);
+  if(cpf.length){txt+=`CPP / CPF\n${'─'.repeat(30)}\n`;cpf.forEach(([cat,d])=>txt+=`${cat} : CPP=${d.cpp||0}  CPF=${d.cpf||0}\n`);}
+  return txt;
+}
+function previewRpt(){const txt=generateRpt();const el=document.getElementById('exprev');el.textContent=txt;el.style.display='block';navigator.clipboard?.writeText(txt).then(()=>showToast('📋 Copié !','ok')).catch(()=>{});}
+function dlJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,timerIv:null},null,2)],{type:'application/json'}));a.download=`superv_${(S.meta.eq1||'match').replace(/\s+/g,'_').substring(0,20)}_${new Date().toISOString().slice(0,10)}.json`;a.click();showToast('💾 JSON téléchargé !','ok');}
+async function shareRpt(){const txt=generateRpt();if(navigator.share){try{await navigator.share({title:"Rapport d'accompagnement",text:txt});}catch(e){}}else previewRpt();}
+
+function dlXLSX(){
+  const m=S.meta,WB=XLSX.utils.book_new();
+  getArbitres().forEach(arb=>{
+    const an=S.notes.filter(n=>n.arb===arb.id);if(!an.length)return;
+    const rows=[];
+    rows.push(["Rapport d'accompagnement",'','','','','','','','','']);
+    rows.push(['','','','','','','','','','']);
+    rows.push(['','','','Equipe 1',m.eq1,'','Journée',m.comp,'','']);
+    rows.push(['','','','Equipe 2',m.eq2,'','Arbitre',arb.label,'','']);
+    rows.push(['','','','Score',m.score,'','Evaluateur',m.sup,'','']);
+    rows.push(['','','','','','','Performance',m.perf,'','']);
+    rows.push(['','','','','','','Difficulté',m.diff,'','']);
+    rows.push(['','','','','','','','','','']);
+    rows.push(['Performance globale','','','','','','','','','']);
+    rows.push(['Description du jeu','','','','','Performance Globale','','','','']);
+    const gObs=an.filter(n=>n.type==='obs'&&n.cat==='Performance globale');
+    rows.push([gObs.map(n=>n.text).join('\n')||'','','','','',m.perf,'','','','']);
+    rows.push(['','','','','','','','','','']);
+    ['Plaquage - Ruck','Mêlée','Alignement','Maul','Espace','Jeu déloyal','Avantage','Gestion de match','Communication','Condition physique','Placement - Déplacement'].forEach(cat=>{
+      const cn=an.filter(n=>n.type==='obs'&&n.cat===cat);
+      rows.push([cat,'','','','','','','','','']);
+      rows.push(['Commentaire','','','','','Performance','','','','']);
+      const pos=cn.filter(n=>n.judgment==='pos').length,neg=cn.filter(n=>n.judgment==='neg').length;
+      let perf='Très bien';if(neg>0&&pos===0)perf='Insuffisant';else if(neg>pos)perf='Moyen';else if(neg>0)perf='Bien';
+      rows.push([cn.map(n=>`[${n.timestamp}] ${n.judgment==='pos'?'(+)':'(-)'} ${n.text}`).join('\n')||'RAS','','','','',cn.length?perf:'Très bien','','','','']);
+    });
+    const cartons=an.filter(n=>n.type==='carton');
+    if(cartons.length){rows.push(['','','','','','','','','','']);rows.push(['Sanctions','','','','','','','','','']);rows.push(['Horodatage','Sanction','Équipe','Contexte','','','','','','']);cartons.forEach(n=>rows.push([n.timestamp,n.carton,n.eq,n.text||'','','','','','','']));}
+    rows.push(['','','','','','','','','','']);rows.push(['Statistiques','','','','','','','','','']);rows.push(['','','','','','','','','','']);
+    rows.push(['Cartons','','','','','CPP / CPF','','','','']);
+    const cjE1=S.notes.filter(n=>n.type==='carton'&&n.carton==='CJ'&&n.eqIdx===0).length,cjE2=S.notes.filter(n=>n.type==='carton'&&n.carton==='CJ'&&n.eqIdx===1).length;
+    const crE1=S.notes.filter(n=>n.type==='carton'&&n.carton==='CR'&&n.eqIdx===0).length,crE2=S.notes.filter(n=>n.type==='carton'&&n.carton==='CR'&&n.eqIdx===1).length;
+    rows.push(['Equipes','Carton jaune','Carton rouge','','','Secteur','CPP','CPF','','']);
+    rows.push(['Equipe 1',cjE1,crE1,'','','','','','','']);
+    rows.push(['Equipe 2',cjE2,crE2,'','','','','','','']);
+    CPP_CATS.forEach(cat=>{const d=S.cpp_cpf[cat]||{cpp:0,cpf:0};rows.push(['','','','','',cat,d.cpp||0,d.cpf||0,'','']);});
+    const tCpp=CPP_CATS.reduce((s,c)=>s+(S.cpp_cpf[c]?.cpp||0),0),tCpf=CPP_CATS.reduce((s,c)=>s+(S.cpp_cpf[c]?.cpf||0),0);
+    rows.push(['','','','','','Total',tCpp,tCpf,'','']);
+    const WS=XLSX.utils.aoa_to_sheet(rows);
+    WS['!cols']=[{wch:45},{wch:12},{wch:12},{wch:12},{wch:20},{wch:30},{wch:10},{wch:10},{wch:10},{wch:10}];
+    XLSX.utils.book_append_sheet(WB,WS,arb.label.substring(0,28).replace(/[\\\/\?\*\[\]]/g,'_'));
+  });
+  XLSX.writeFile(WB,`rapport_${(m.eq1||'match').replace(/\s+/g,'_').substring(0,22)}_${new Date().toISOString().slice(0,10)}.xlsx`);
+  showToast('📊 XLSX exporté !','ok');
+}
+
+// ── UTILS ──
+function save(){try{localStorage.setItem('sarb4',JSON.stringify({...S,timerIv:null}));}catch(e){}}
+function showToast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(type?' '+type:'');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function resetConfirm(){if(confirm('Réinitialiser toutes les données du match ?')){clearInterval(S.timerIv);S={...S,selArb:0,selEq:0,notes:[],cpp_cpf:{},timerSec:0,timerRun:false,timerIv:null,mt:1};save();renderTimer();renderNotes();updateBadge();renderArbitre();renderSectors();document.getElementById('tim').className='timer-display';document.getElementById('mt-badge').textContent='MT1';document.getElementById('mt-badge').className='mt-badge mt1';showToast('↺ Match réinitialisé','ok');}}
+
+// ── INIT ──
+renderTimer();renderArbitre();renderNotes();updateBadge();renderSectors();
+document.getElementById('eq0-lbl').textContent=(S.meta.eq1||'Locaux').substring(0,20);
+document.getElementById('eq1-lbl').textContent=(S.meta.eq2||'Visiteurs').substring(0,20);
+document.getElementById('eq-btn-0').className='arb-chip'+(S.selEq===0?' on':'');
+document.getElementById('eq-btn-1').className='arb-chip'+(S.selEq===1?' on':'');
+document.getElementById('mt-badge').textContent='MT'+S.mt;
+document.getElementById('mt-badge').className='mt-badge mt'+S.mt;
+</script>
+</body>
+</html>
